@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-type="agency-portfolio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="page-type" content="agency-portfolio" />
+  <meta name="site-kind" content="studio" />
+  <title>l.a.a.s — Client Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"></script>
+  <style>
+    /* =========================================================================
+       TASTE SYSTEM (tasteskill 2.5 × l.a.a.s)
+       - 93% neutral interface; color lives in real portraits, LinkedIn UI, data.
+       - Two levels max (page -> card). Never boxes inside boxes.
+       - Sentence case labels (>=13px), readable 15-16px copy, >=7:1 ink contrast.
+       - Equal left/right edges, strict spacing scale (4/8/12/16/24/32/48/64/96).
+       ========================================================================= */
+    :root {
+      --bg: #F6F6F1;
+      --card: #FFFFFF;
+      --card-hover: #FCFCFA;
+      --stage: #ECECE5;
+      --ink: #141413;
+      --ink-84: rgba(20, 20, 19, 0.84);
+      --muted: #575752;
+      --line: rgba(20, 20, 19, 0.11);
+      --line-strong: rgba(20, 20, 19, 0.24);
+      --accent: #3A4D33;          /* single restrained LAAS sage-forest accent */
+      --accent-ink: #FFFFFF;
+      --good: #166534;            /* AAA contrast on light (7.1:1) */
+      --good-bg: rgba(22, 101, 52, 0.10);
+      --good-solid: #166534;
+      --good-solid-ink: #FFFFFF;
+      --chip-bg: #FFFFFF;
+      --chip-active-bg: #141413;
+      --chip-active-ink: #FFFFFF;
+      --chip-active-meta: rgba(255, 255, 255, 0.78);
+      --li-blue: #0A66C2;
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 20px;
+      --r-pill: 999px;
+      --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+      --card-highlight: none;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0A0B0D;
+      --card: #141619;
+      --card-hover: #191C20;
+      --stage: #101215;
+      --ink: #F5F5F2;
+      --ink-84: rgba(245, 245, 242, 0.86);
+      --muted: #A1A49E;
+      --line: rgba(255, 255, 255, 0.10);
+      --line-strong: rgba(255, 255, 255, 0.24);
+      --accent: #A5B89B;
+      --accent-ink: #0A0B0D;
+      --good: #4ADE80;            /* AAA contrast on #0A0B0D (11.8:1) */
+      --good-bg: rgba(74, 222, 128, 0.13);
+      --good-solid: #4ADE80;
+      --good-solid-ink: #0A0B0D;  /* AAA dark ink on emerald pill */
+      --chip-bg: #141619;
+      --chip-active-bg: #F5F5F2;
+      --chip-active-ink: #0A0B0D;
+      --chip-active-meta: rgba(10, 11, 13, 0.72);
+      --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 220ms var(--ease), color 220ms var(--ease);
+    }
+
+    body {
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* 9:16 Vertical Reel Capture Mode */
+    body.reel-frame {
+      background: #050607;
+      padding: 20px 0 64px;
+    }
+    body.reel-frame .page-shell {
+      max-width: 430px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    body.reel-frame .wrap { padding: 0 20px; }
+    body.reel-frame .hero-h1 { font-size: 32px; }
+    body.reel-frame .rule-metrics,
+    body.reel-frame .two-up,
+    body.reel-frame .agency-split,
+    body.reel-frame .anatomy-split,
+    body.reel-frame .wall-grid { grid-template-columns: 1fr !important; }
+    body.reel-frame .rule-col { border-right: none !important; padding: 16px 0 !important; border-bottom: 1px solid var(--line); }
+    body.reel-frame .rule-col:last-child { border-bottom: none; }
+    body.reel-frame .spot-head { flex-direction: column; align-items: flex-start; }
+    body.reel-frame .hide-on-reel { display: none !important; }
+    body.reel-frame .cc-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+    .page-shell { width: 100%; }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* =========================================================================
+       SINGLE UNIFIED HEADER (Zero floating bottom HUD clutter)
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      transition: transform 240ms var(--ease), opacity 240ms var(--ease);
+    }
+    .topbar.hud-hidden {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .brand-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--line-strong);
+    }
+    .brand-tag {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    /* One strict button recipe across the whole site */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease), transform 140ms var(--ease);
+    }
+    .btn:hover { background: var(--stage); border-color: var(--ink); }
+    .btn:active { transform: scale(0.98); }
+    .btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .reveal-pill {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease);
+    }
+    body.hud-is-hidden .reveal-pill { pointer-events: auto; }
+    body.hud-is-hidden .reveal-pill:hover { opacity: 1; }
+
+    /* =========================================================================
+       SECTION RHYTHM (Open ground, equal edges, generous air)
+       ========================================================================= */
+    .sec {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .sec:last-of-type { border-bottom: none; }
+
+    .sec-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-label .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .sec-h2 {
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      max-width: 720px;
+    }
+    .sec-h2 .muted { color: var(--muted); font-weight: 600; }
+
+    .sec-lead {
+      font-size: 16px;
+      line-height: 1.58;
+      color: var(--muted);
+      max-width: 60ch;
+      margin-top: 12px;
+    }
+
+    /* =========================================================================
+       SECTION 1: HERO (Open editorial canvas — zero box-in-box clutter)
+       ========================================================================= */
+    .hero-sec {
+      padding: 52px 0 44px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-top-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .hero-h1 {
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 800;
+      letter-spacing: -0.038em;
+      line-height: 1.12;
+      max-width: 820px;
+    }
+    .hero-h1 .muted {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .hero-meta-note {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--card);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--good);
+    }
+
+    /* Architectural Hairline Metric Strip (No boxes, pure hierarchy) */
+    .rule-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 40px;
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line);
+    }
+    .rule-col {
+      padding: 24px 24px 24px 0;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 126px;
+    }
+    .rule-col:not(:first-child) { padding-left: 24px; }
+    .rule-col:last-child { border-right: none; padding-right: 0; }
+    .rule-k {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .rule-v {
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.032em;
+      line-height: 1.1;
+      margin-top: 10px;
+      color: var(--ink);
+    }
+    .rule-v.is-good { color: var(--good); }
+    .rule-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .rule-sub strong { color: var(--ink); font-weight: 600; }
+
+    /* High-Contrast Client Selector Strip */
+    .roster-block { margin-top: 32px; }
+    .roster-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .roster-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) transparent;
+    }
+    .roster-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px 6px 6px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line-strong);
+      background: var(--chip-bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease), transform 140ms var(--ease);
+    }
+    .roster-chip:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+    .roster-chip.active {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-ink);
+      border-color: var(--chip-active-bg);
+    }
+    .roster-chip-img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--stage);
+      transition: filter 220ms var(--ease);
+    }
+    .roster-chip-all-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .roster-chip.active .roster-chip-all-icon {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .spot-mosaic {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+      gap: 1px;
+      background: var(--line);
+    }
+    .spot-mosaic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .roster-chip-meta {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .roster-chip.active .roster-chip-meta {
+      color: var(--chip-active-meta);
+    }
+
+    /* BLUR MECHANICS */
+    .blur-photo {
+      filter: blur(15px) saturate(0.7) !important;
+      transform: scale(1.14);
+    }
+    .blur-text {
+      filter: blur(7px);
+      user-select: none;
+      opacity: 0.6;
+      transition: filter 200ms var(--ease), opacity 200ms var(--ease);
+    }
+    .avatar-frame {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 240ms var(--ease), transform 280ms var(--ease);
+    }
+    .avatar-blur-tag {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 16, 18, 0.36);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease);
+    }
+    .avatar-frame.is-blurred .avatar-blur-tag { opacity: 1; }
+
+    /* =========================================================================
+       SECTION 2: CLIENT SPOTLIGHT (Client Name × l.a.a.s — single clean line!)
+       ========================================================================= */
+    .spot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .spot-identity {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+      flex: 1;
+    }
+    .spot-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      border: 1px solid var(--line-strong);
+      background: var(--stage);
+    }
+    .spot-title-line {
+      font-size: clamp(22px, 2.5vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.032em;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      gap: 10px;
+      min-width: 0;
+    }
+    .spot-client-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .spot-x {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.82em;
+      flex-shrink: 0;
+    }
+    .spot-laas {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .spot-laas::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .spot-sub {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line-strong);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--card);
+    }
+    .meta-tag.pledge {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .spot-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Clean 2-up Chart Cards (One card recipe, zero nesting, exact baseline) */
+    .two-up {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+      align-items: stretch;
+    }
+    .agency-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+      gap: 24px;
+      margin-top: 32px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 28px;
+      box-shadow: var(--card-highlight);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 58px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+      color: var(--ink);
+    }
+    .card-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .delta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: var(--r-pill);
+      background: var(--good-bg);
+      color: var(--good);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .neutral-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: var(--r-pill);
+      background: var(--stage);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chart-box {
+      width: 100%;
+      height: 276px;
+      margin-top: auto;
+    }
+    .chart-box-tall {
+      width: 100%;
+      height: 300px;
+      margin-top: auto;
+    }
+
+    /* =========================================================================
+       SECTION 3: BEST POSTS & AUTHENTIC LINKEDIN FEED PREVIEW
+       (Hairline ranked list on left; real LinkedIn card + clean breakdown on right)
+       ========================================================================= */
+    .anatomy-split {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+      gap: 32px;
+      margin-top: 32px;
+      align-items: start;
+    }
+
+    .post-list {
+      border-top: 1px solid var(--line-strong);
+    }
+    .post-row {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      border-left: 2.5px solid transparent;
+      padding: 20px 16px 20px 18px;
+      cursor: pointer;
+      font-family: inherit;
+      color: inherit;
+      transition: background 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .post-row:hover { background: var(--card); }
+    .post-row.selected {
+      background: var(--card);
+      border-left-color: var(--ink);
+    }
+    .post-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .post-rank {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .post-mult {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--good);
+    }
+    .post-hook {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .post-stats-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .post-stats-row strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Right column: Matte Stage -> Real LinkedIn Card + Hairline Teardown */
+    .showcase-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .li-stage {
+      background: var(--stage);
+      border-radius: var(--r-lg);
+      padding: 20px;
+    }
+
+    /* Authentic LinkedIn Feed Post Card */
+    .li-feed-card {
+      background: #FFFFFF;
+      color: rgba(0, 0, 0, 0.9);
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      font-family: -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+    }
+    .li-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 16px 10px;
+    }
+    .li-author-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .li-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: #E9E5DF;
+    }
+    .li-author-meta { min-width: 0; flex: 1; }
+    .li-name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .li-name { font-size: 14px; font-weight: 700; color: rgba(0, 0, 0, 0.9); line-height: 1.25; }
+    .li-deg { font-size: 12px; color: rgba(0, 0, 0, 0.56); }
+    .li-headline {
+      font-size: 12.5px;
+      color: rgba(0, 0, 0, 0.62);
+      line-height: 1.3;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .li-time-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.56);
+      margin-top: 2px;
+    }
+    .li-follow-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--li-blue);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 8px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .li-body {
+      padding: 4px 16px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: rgba(0, 0, 0, 0.88);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .li-body.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 9;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .li-more-btn {
+      display: inline-block;
+      margin: 0 16px 10px;
+      background: none;
+      border: none;
+      padding: 0;
+      color: rgba(0, 0, 0, 0.62);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .li-more-btn:hover { color: var(--li-blue); text-decoration: underline; }
+    .li-social-counts {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 12.5px;
+      color: rgba(0, 0, 0, 0.62);
+    }
+    .li-reactions { display: inline-flex; align-items: center; gap: 6px; }
+    .li-rx-stack { display: inline-flex; align-items: center; }
+    .li-rx-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      margin-left: -4px;
+    }
+    .li-rx-dot:first-child { margin-left: 0; }
+    .li-rx-like { background: #378FE9; }
+    .li-rx-celebrate { background: #6DAE4F; }
+    .li-rx-insight { background: #DF704D; }
+    .li-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 4px 8px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .li-act {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(0, 0, 0, 0.62);
+      user-select: none;
+    }
+    .li-act svg { width: 16px; height: 16px; }
+    .li-analytics-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      background: #F4F7FB;
+      font-size: 13px;
+    }
+    .li-imp-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: rgba(0, 0, 0, 0.88);
+      font-weight: 700;
+    }
+    .li-imp-right {
+      color: var(--li-blue);
+      font-weight: 700;
+    }
+
+    /* Hairline Editorial Teardown (zero nested dark box!) */
+    .teardown-block {
+      padding-top: 4px;
+    }
+    .tele-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line);
+    }
+    .tele-k {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .tele-v {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .why-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .why-item {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    .why-num {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .why-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .why-desc {
+      font-size: 14.5px;
+      color: var(--ink-84);
+      margin-top: 3px;
+      line-height: 1.55;
+    }
+
+    /* =========================================================================
+       SECTION 5: WALL OF PROOF (2-up Taste cards: 2px lift, 1.03 photo zoom)
+       ========================================================================= */
+    .wall-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+      align-items: stretch;
+    }
+    .client-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 28px;
+      box-shadow: var(--card-highlight);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      cursor: pointer;
+      height: 100%;
+      transition: transform 200ms var(--ease), border-color 200ms var(--ease), background 200ms var(--ease);
+    }
+    .client-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      background: var(--card-hover);
+    }
+    .client-card:hover .cc-avatar img:not(.blur-photo) {
+      transform: scale(1.03);
+    }
+    .client-card.active-card {
+      border-color: var(--ink);
+    }
+
+    .cc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 54px;
+    }
+    .cc-id {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+    .cc-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--stage);
+    }
+    .cc-name {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cc-alias {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cc-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+    .cc-m-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .cc-m-val {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-top: 4px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .cc-m-sub {
+      font-size: 13px;
+      color: var(--good);
+      font-weight: 600;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    .cc-m-sub.neutral {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .cc-spark-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: auto;
+    }
+    .cc-hook {
+      font-size: 14px;
+      color: var(--ink-84);
+      line-height: 1.48;
+      border-left: 2px solid var(--line-strong);
+      padding-left: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+    .mini-spark {
+      width: 88px;
+      height: 30px;
+      flex-shrink: 0;
+      color: var(--ink);
+    }
+
+    /* Footer */
+    .footer-closing {
+      padding: 32px 0 48px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Calm Hero Entrance Once on Load */
+    [data-enter] {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: enterUp 420ms var(--ease) forwards;
+    }
+    @keyframes enterUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .wrap, .topbar-inner { padding-left: 20px; padding-right: 20px; }
+      .rule-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rule-col { border-right: none; padding: 18px 0 !important; border-bottom: 1px solid var(--line); }
+      .two-up, .agency-split, .anatomy-split, .wall-grid { grid-template-columns: 1fr; }
+      .spot-head { flex-direction: column; align-items: flex-start; }
+      .tele-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .cc-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card, .client-card { padding: 22px; }
+      .spot-title-line { font-size: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell" id="pageShell">
+    <!-- Single Unified Sticky Bar (Hideable with H for pure Reel B-roll) -->
+    <header class="topbar" id="topBar" data-name="top-bar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top">
+          <span class="brand-dot"></span>
+          <span class="brand-name">l.a.a.s</span>
+          <span class="brand-sep hide-on-reel"></span>
+          <span class="brand-tag hide-on-reel">Client results</span>
+        </a>
+        <div class="controls">
+          <button class="btn" id="btnAutoScroll" type="button" title="Smooth auto-scroll for Reel B-roll (S)">
+            <span id="autoScrollLabel">Auto-scroll</span>
+          </button>
+          <button class="btn hide-on-reel" id="btnSpeed" type="button" title="Scroll pace">1×</button>
+          <button class="btn" id="btnGlobalBlur" type="button" title="Blur all client identities (B)">
+            <span id="globalBlurLabel">Blur all</span>
+          </button>
+          <button class="btn" id="btnTheme" type="button" title="Switch light / dark (T)">
+            <span id="themeLabel">Dark</span>
+          </button>
+          <button class="btn hide-on-reel" id="btnReelFrame" type="button" title="9:16 vertical Reel capture frame (R)">9:16</button>
+          <button class="btn hide-on-reel" id="btnHideBar" type="button" title="Hide top bar for clean recording (H)">Hide (H)</button>
+        </div>
+      </div>
+    </header>
+
+    <button class="btn reveal-pill" id="btnRevealBar" type="button" title="Show controls (H)">Show controls (H)</button>
+
+    <main class="wrap" id="top">
+      <!-- SECTION 1: HERO -->
+      <section class="hero-sec" data-enter data-name="hero-masthead">
+        <div class="sec-label">
+          <span class="dot"></span>
+          <span>Organic LinkedIn proof · Verified Dec 17, 2026</span>
+        </div>
+
+        <div class="hero-top-row">
+          <div>
+            <h1 class="hero-h1">
+              <span class="num" id="heroImpBig">3.72M</span> organic impressions.
+              <span class="muted">Zero ads. Built by l.a.a.s.</span>
+            </h1>
+            <p class="sec-lead">
+              Done-for-you founder LinkedIn engines built from short voice notes and tracked daily in Notion. Every follower count is paired with exact active posting days, breakout multiples, and real post breakdowns.
+            </p>
+          </div>
+          <div class="hero-meta-note">
+            <span class="status-dot"></span>
+            <span id="heroPillMeta">10 founders · 474 active posting days</span>
+          </div>
+        </div>
+
+        <!-- Architectural Hairline Metric Strip (Pure typography, zero card clutter) -->
+        <div class="rule-metrics" id="heroStatsGrid"></div>
+
+        <!-- Client Roster Strip -->
+        <div class="roster-block">
+          <div class="roster-head">
+            <span>Select a client case study</span>
+            <span id="rosterHint">10 founders tracked</span>
+          </div>
+          <div class="roster-strip" id="rosterStrip"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: CLIENT SPOTLIGHT (Client Name × l.a.a.s) -->
+      <section class="sec" id="spotlightSection" data-name="client-spotlight">
+        <div class="spot-head">
+          <div class="spot-identity">
+            <div class="avatar-frame spot-avatar" id="spotAvatarWrap">
+              <img id="spotAvatar" src="" alt="Client portrait" />
+              <div class="avatar-blur-tag">Hidden</div>
+            </div>
+            <div style="min-width: 0; flex: 1;">
+              <div class="spot-title-line">
+                <span class="spot-client-name" id="spotName">Client</span>
+                <span class="spot-x">×</span>
+                <span class="spot-laas">l.a.a.s</span>
+              </div>
+              <div class="spot-sub">
+                <span id="spotRole">Founder</span>
+                <span class="meta-tag pledge" id="spotPledgeBadge" style="display:none;">100K pledge hit</span>
+                <span class="meta-tag" id="spotActiveDaysTag"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="spot-actions">
+            <button class="btn" id="btnSpotBlur" type="button">
+              <span id="spotBlurText">Blur client</span>
+            </button>
+            <button class="btn" id="btnPrevClient" type="button" aria-label="Previous client">← Prev</button>
+            <button class="btn" id="btnNextClient" type="button" aria-label="Next client">Next →</button>
+          </div>
+        </div>
+
+        <!-- Hairline Client KPIs (Zero nested boxes!) -->
+        <div class="rule-metrics" id="spotKpis" style="margin-top: 28px;"></div>
+
+        <!-- Side-by-side Growth & Breakout Charts -->
+        <div class="two-up">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" id="followerChartTitle">Follower growth trajectory</div>
+                <div class="card-sub" id="followerChartNote">Tracked follower count over time</div>
+              </div>
+              <span class="delta-pill num" id="followerGrowthBadge">+0%</span>
+            </div>
+            <div class="chart-box" id="chartFollowers" role="img" aria-label="Client follower growth over time"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" id="postChartTitle">Post impressions & breakout spikes</div>
+                <div class="card-sub" id="postChartNote">Recent posts against median baseline</div>
+              </div>
+              <span class="neutral-pill num" id="postPeakBadge">Peak</span>
+            </div>
+            <div class="chart-box" id="chartPostMomentum" role="img" aria-label="Post impressions momentum and viral breakouts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: BEST POSTS & LINKEDIN PREVIEW -->
+      <section class="sec" id="postsSection" data-name="best-posts-breakdown">
+        <div class="sec-label">
+          <span class="dot"></span>
+          <span>Best posts & editorial breakdown</span>
+        </div>
+        <h2 class="sec-h2">Top posts and why they broke out. <span class="muted">Real LinkedIn copy, not summaries.</span></h2>
+        <p class="sec-lead">Select any top post on the left to inspect it inside the LinkedIn feed preview alongside the four-part breakdown of what drove its reach.</p>
+
+        <div class="anatomy-split">
+          <div class="post-list" id="bestPostsList"></div>
+
+          <div class="showcase-col">
+            <div class="li-stage">
+              <div class="li-feed-card" data-name="linkedin-post-preview">
+                <div class="li-card-header">
+                  <div class="li-author-left">
+                    <div class="avatar-frame li-avatar" id="liAvatarWrap">
+                      <img id="liAvatar" src="" alt="Author" />
+                    </div>
+                    <div class="li-author-meta">
+                      <div class="li-name-row">
+                        <span class="li-name" id="liAuthorName">Client Name</span>
+                        <span class="li-deg">• 1st</span>
+                      </div>
+                      <div class="li-headline" id="liAuthorRole">Founder & Operator</div>
+                      <div class="li-time-row">
+                        <span id="liPostDate">Mar 6, 2026</span>
+                        <span>•</span>
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 7 7 7 7 0 0 0-7-7zM3 8a5 5 0 0 1 1-3l.55.55A1.5 1.5 0 0 1 5 6.62v1.07a.75.75 0 0 0 .22.53l.56.56a.75.75 0 0 0 .53.22H7v.69a.75.75 0 0 0 .22.53l.56.56a.75.75 0 0 1 .22.53V13a5 5 0 0 1-5-5zm6.24 4.83l2-2.46a.75.75 0 0 0 .09-.8l-.58-1.16A.76.76 0 0 0 10 8H7v-.19a.51.51 0 0 1 .28-.45l.38-.19a.74.74 0 0 1 .68 0L9 7.5l.38-.7a1 1 0 0 0 .12-.48v-.85a.78.78 0 0 1 .21-.53l1.07-1.09a5 5 0 0 1-1.54 9z"/></svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="li-follow-btn">+ Follow</div>
+                </div>
+
+                <div class="li-body" id="liPostCopy"></div>
+                <button class="li-more-btn" id="liMoreBtn" type="button" style="display:none;">…see more</button>
+
+                <div class="li-social-counts">
+                  <div class="li-reactions">
+                    <span class="li-rx-stack">
+                      <span class="li-rx-dot li-rx-like">👍</span>
+                      <span class="li-rx-dot li-rx-celebrate">👏</span>
+                      <span class="li-rx-dot li-rx-insight">💡</span>
+                    </span>
+                    <span class="num" id="liLikesCount">570</span>
+                  </div>
+                  <div class="num" id="liCommentsReposts">63 comments • 12 reposts</div>
+                </div>
+
+                <div class="li-actions">
+                  <div class="li-act">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                    <span>Like</span>
+                  </div>
+                  <div class="li-act">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Comment</span>
+                  </div>
+                  <div class="li-act">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    <span>Repost</span>
+                  </div>
+                  <div class="li-act">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span>Send</span>
+                  </div>
+                </div>
+
+                <div class="li-analytics-bar">
+                  <div class="li-imp-left num">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span id="liImpressionsFooter">173,799 impressions</span>
+                  </div>
+                  <div class="li-imp-right num" id="liAnalyticsRight">View analytics →</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="teardown-block">
+              <div class="tele-row" id="postTelemetry"></div>
+              <div class="why-list" id="whyList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: PORTFOLIO INTELLIGENCE -->
+      <section class="sec" id="agencyAnalytics" data-name="agency-analytics">
+        <div class="sec-label">
+          <span class="dot"></span>
+          <span id="agencySecLabel">Portfolio intelligence · 931 tracked posts</span>
+        </div>
+        <h2 class="sec-h2">Compounding reach across the roster. <span class="muted">When volume meets sharp positioning.</span></h2>
+
+        <div class="agency-split">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Monthly organic impressions</div>
+                <div class="card-sub" id="monthlyNote">Impressions and posts shipped per month</div>
+              </div>
+              <span class="delta-pill num" id="monthlyGrowthBadge">Peak Month</span>
+            </div>
+            <div class="chart-box-tall" id="chartMonthlyAgency" role="img" aria-label="Monthly organic impressions across clients"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Average impressions by weekday</div>
+                <div class="card-sub" id="dowNote">Performance across 619 shipped LinkedIn posts</div>
+              </div>
+              <span class="delta-pill num" id="dowBestBadge">Sun +89%</span>
+            </div>
+            <div class="chart-box-tall" id="chartDow" role="img" aria-label="Average impressions by day of week"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: WALL OF PROOF -->
+      <section class="sec" id="wallSection" data-name="wall-of-proof">
+        <div class="sec-label">
+          <span class="dot"></span>
+          <span>Client portfolio</span>
+        </div>
+        <h2 class="sec-h2">Every client × l.a.a.s at a glance. <span class="muted">Click any card to inspect the full case study.</span></h2>
+        <p class="sec-lead">Follower growth is shown alongside active posting days and average new followers gained per posting day. Blur individual clients or press B to anonymize everyone.</p>
+
+        <div class="wall-grid" id="wallGrid"></div>
+      </section>
+
+      <footer class="footer-closing" data-name="source-footer">
+        <div id="footerSource">Source: The L.A.A.S Notion Workspace & LAAS-OS Analytics · Verified Dec 17, 2026</div>
+        <div>Shortcuts: B blur all · T light/dark · S auto-scroll · R 9:16 reel · H hide bar</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const fmtCompact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+    const fmtFull = new Intl.NumberFormat('en-US');
+
+    let DATA = null;
+    let selectedIdx = -1; // -1 = "All clients" aggregate tab
+    let selectedPostIdx = 0;
+    let globalBlur = false;
+    const blurredSlugs = new Set();
+    let theme = 'light';
+    let reelFrame = false;
+    let hudHidden = false;
+    let autoScrolling = false;
+    let scrollSpeed = 1;
+    let scrollRaf = null;
+    let postExpanded = false;
+
+    const charts = {};
+
+    function isClientBlurred(client) {
+      return globalBlur || blurredSlugs.has(client.slug);
+    }
+
+    function fmtNum(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+      return fmtFull.format(n);
+    }
+
+    function fmtShortDate(iso) {
+      if (!iso || iso.length < 7) return iso || '';
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const parts = iso.split('-');
+      const m = months[Number(parts[1]) - 1] || parts[1];
+      if (parts.length >= 3) return `${m} ${Number(parts[2])}`;
+      return `${m} '${parts[0].slice(2)}`;
+    }
+
+    function fmtMonthYear(ym) {
+      if (!ym || ym.length < 7) return ym || '';
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const [y, m] = ym.split('-');
+      return `${months[Number(m) - 1] || m} '${y.slice(2)}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function chartColors() {
+      const dark = theme === 'dark';
+      return {
+        ink: dark ? '#F5F5F2' : '#141413',
+        muted: dark ? '#A1A49E' : '#575752',
+        line: dark ? 'rgba(255,255,255,0.09)' : 'rgba(20,20,19,0.09)',
+        accent: dark ? '#F5F5F2' : '#141413',
+        accentInv: dark ? '#0A0B0D' : '#FFFFFF',
+        barBase: dark ? 'rgba(245,245,242,0.20)' : 'rgba(20,20,19,0.14)',
+        barBanger: dark ? 'rgba(245,245,242,0.72)' : 'rgba(20,20,19,0.78)',
+        sage: dark ? '#A5B89B' : '#3A4D33',
+        good: dark ? '#4ADE80' : '#166534',
+        goodInk: dark ? '#0A0B0D' : '#FFFFFF',
+        areaTop: dark ? 'rgba(245,245,242,0.16)' : 'rgba(20,20,19,0.10)',
+        areaBot: dark ? 'rgba(245,245,242,0.01)' : 'rgba(20,20,19,0.00)',
+        tipBg: dark ? '#1E2227' : '#141413',
+        tipText: '#F5F5F2'
+      };
+    }
+
+    function ensureChart(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      if (!charts[id]) charts[id] = echarts.init(el);
+      return charts[id];
+    }
+
+    function renderHero() {
+      const s = DATA.agency_summary;
+      const avgFolPerDay = s.total_active_posting_days ? (s.total_followers_gained / s.total_active_posting_days).toFixed(1) : '0';
+      document.getElementById('heroImpBig').textContent = (s.total_impressions / 1000000).toFixed(2) + 'M';
+      document.getElementById('heroPillMeta').textContent = `${s.clients_count} founders · ${fmtFull.format(s.total_active_posting_days)} active posting days`;
+      document.getElementById('rosterHint').textContent = `${s.clients_count} founders tracked`;
+      const asl = document.getElementById('agencySecLabel');
+      if (asl) asl.textContent = `Portfolio intelligence · ${fmtFull.format(s.total_posts)} tracked posts`;
+      document.getElementById('footerSource').textContent = `Source: ${DATA.source} · ${fmtFull.format(s.total_posts)} deduplicated posts · ${fmtFull.format(s.total_active_posting_days)} active posting days · Refreshed ${DATA.generated_at}`;
+
+      const stats = [
+        { k: 'Organic impressions', v: fmtNum(s.total_impressions), sub: `${fmtFull.format(s.total_posts)} posts across ${s.clients_count} founders`, good: false },
+        { k: 'Net followers added', v: '+' + fmtFull.format(s.total_followers_gained), sub: `<strong>+${avgFolPerDay} followers</strong> per posting day`, good: true },
+        { k: 'Active posting days', v: `${fmtFull.format(s.total_active_posting_days)} days`, sub: `${fmtFull.format(Math.round(s.total_impressions / Math.max(1, s.total_active_posting_days)))} avg imp / posting day`, good: false },
+        { k: 'Peak single post', v: fmtNum(s.peak_post_impressions), sub: `${s.pledge_hits} verified 100K Pledge hits`, good: false }
+      ];
+
+      document.getElementById('heroStatsGrid').innerHTML = stats.map(st => `
+        <div class="rule-col">
+          <div class="rule-k">${st.k}</div>
+          <div class="rule-v num ${st.good ? 'is-good' : ''}">${st.v}</div>
+          <div class="rule-sub">${st.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderRosterStrip() {
+      const strip = document.getElementById('rosterStrip');
+      const s = DATA.agency_summary;
+      const allChip = `
+        <button class="roster-chip ${selectedIdx === -1 ? 'active' : ''}" data-idx="-1" type="button">
+          <span class="roster-chip-all-icon num">${s.clients_count}</span>
+          <span>All clients</span>
+          <span class="roster-chip-meta num">${fmtNum(s.total_impressions)} · +${fmtFull.format(s.total_followers_gained)}</span>
+        </button>
+      `;
+
+      const clientChips = DATA.clients.map((c, idx) => {
+        const blurred = isClientBlurred(c);
+        const label = blurred ? `Client ${String(idx + 1).padStart(2, '0')}` : c.name.split(' ')[0];
+        return `
+          <button class="roster-chip ${idx === selectedIdx ? 'active' : ''}" data-idx="${idx}" type="button">
+            <img class="roster-chip-img ${blurred ? 'blur-photo' : ''}" src="${c.avatar}" alt="" />
+            <span>${label}</span>
+            <span class="roster-chip-meta num">${fmtNum(c.total_impressions)} · ${c.active_posting_days}d</span>
+          </button>
+        `;
+      }).join('');
+
+      strip.innerHTML = allChip + clientChips;
+
+      strip.querySelectorAll('.roster-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedIdx = Number(btn.dataset.idx);
+          selectedPostIdx = 0;
+          postExpanded = false;
+          renderAllClientViews();
+        });
+      });
+    }
+
+    function renderAllClientsSpotlight() {
+      const s = DATA.agency_summary;
+      const avgFolPerDay = s.total_active_posting_days ? (s.total_followers_gained / s.total_active_posting_days).toFixed(1) : '0';
+      const avgImpPerDay = s.total_active_posting_days ? Math.round(s.total_impressions / s.total_active_posting_days) : 0;
+
+      // 2x2 portrait mosaic in spotlight avatar
+      const avatarWrap = document.getElementById('spotAvatarWrap');
+      const mosaicImgs = DATA.clients.slice(0, 4).map(c => `<img src="${c.avatar}" class="${isClientBlurred(c) ? 'blur-photo' : ''}" alt="" />`).join('');
+      avatarWrap.innerHTML = `<div class="spot-mosaic">${mosaicImgs}</div><div class="avatar-blur-tag">Hidden</div>`;
+      avatarWrap.classList.toggle('is-blurred', globalBlur);
+
+      const nameEl = document.getElementById('spotName');
+      nameEl.textContent = `All ${s.clients_count} Clients`;
+      nameEl.classList.remove('blur-text');
+
+      document.getElementById('spotRole').textContent = `Combined organic growth across ${s.clients_count} founder accounts`;
+      const pledgeEl = document.getElementById('spotPledgeBadge');
+      pledgeEl.style.display = 'inline-flex';
+      pledgeEl.textContent = `${s.pledge_hits} × 100K pledge hits`;
+      document.getElementById('spotActiveDaysTag').textContent = `${fmtFull.format(s.total_active_posting_days)} active posting days`;
+
+      const blurBtn = document.getElementById('btnSpotBlur');
+      blurBtn.classList.toggle('active', globalBlur);
+      document.getElementById('spotBlurText').textContent = globalBlur ? 'All blurred' : 'Blur all';
+
+      const kpis = [
+        {
+          k: 'Total impressions',
+          v: fmtNum(s.total_impressions),
+          sub: `<strong>${fmtFull.format(avgImpPerDay)}</strong> / posting day · ${fmtFull.format(s.total_posts)} posts`,
+          good: false
+        },
+        {
+          k: 'Total follower growth',
+          v: `+${fmtFull.format(s.total_followers_gained)}`,
+          sub: `<strong>+${s.followers_growth_pct}%</strong> (${fmtFull.format(s.followers_start_total)} → ${fmtFull.format(s.followers_end_total)})`,
+          good: true
+        },
+        {
+          k: 'Active posting days',
+          v: `${fmtFull.format(s.total_active_posting_days)} days`,
+          sub: `<strong>+${avgFolPerDay} new followers</strong> / posting day`,
+          good: false
+        },
+        {
+          k: 'Peak & avg breakout',
+          v: fmtNum(s.peak_post_impressions),
+          sub: `<strong>${s.avg_breakout_multiple}×</strong> avg breakout vs client baseline`,
+          good: false
+        }
+      ];
+
+      document.getElementById('spotKpis').innerHTML = kpis.map(k => `
+        <div class="rule-col">
+          <div class="rule-k">${k.k}</div>
+          <div class="rule-v num ${k.good ? 'is-good' : ''}">${k.v}</div>
+          <div class="rule-sub">${k.sub}</div>
+        </div>
+      `).join('');
+
+      renderAllClientsFollowerChart();
+      renderAllClientsCumulativeImpChart();
+      renderAllClientsTopPosts();
+    }
+
+    function renderAllClientsFollowerChart() {
+      const ch = ensureChart('chartFollowers');
+      const col = chartColors();
+      const s = DATA.agency_summary;
+      const series = s.all_follower_gain_series || [];
+
+      document.getElementById('followerChartTitle').textContent = 'Total net followers added across all clients';
+      document.getElementById('followerChartNote').textContent = `${fmtFull.format(s.followers_start_total)} → ${fmtFull.format(s.followers_end_total)} combined (+${s.followers_growth_pct}% across ${s.total_active_posting_days} active posting days)`;
+      document.getElementById('followerGrowthBadge').textContent = `+${fmtFull.format(s.total_followers_gained)} (+${s.followers_growth_pct}%)`;
+
+      const xData = series.map(p => fmtShortDate(p.date));
+      const yData = series.map(p => p.gain);
+      const maxV = Math.max(...yData, 100);
+      const yMax = Math.ceil((maxV * 1.25) / 500) * 500;
+
+      const labelIdx = new Set([0, yData.length - 1]);
+      if (yData.length >= 6) {
+        labelIdx.add(Math.floor((yData.length - 1) * 0.35));
+        labelIdx.add(Math.floor((yData.length - 1) * 0.68));
+      }
+
+      const styledData = yData.map((v, i) => {
+        const isFirst = i === 0;
+        const isLast = i === yData.length - 1;
+        const showLbl = labelIdx.has(i);
+        return {
+          value: v,
+          symbolSize: (isFirst || isLast) ? 9 : (showLbl ? 6 : 4),
+          itemStyle: {
+            color: isLast ? col.good : col.accent,
+            borderColor: theme === 'dark' ? '#141619' : '#FFFFFF',
+            borderWidth: 2
+          },
+          label: showLbl ? {
+            show: true,
+            position: 'top',
+            align: isFirst ? 'left' : (isLast ? 'right' : 'center'),
+            distance: isLast ? 10 : 8,
+            backgroundColor: isLast ? col.good : (isFirst ? col.accent : 'transparent'),
+            color: isLast ? col.goodInk : (isFirst ? col.accentInv : col.ink),
+            padding: (isLast || isFirst) ? [4, 9] : [0, 0],
+            borderRadius: 99,
+            fontSize: (isLast || isFirst) ? 11.5 : 11,
+            fontWeight: 700,
+            formatter: () => {
+              if (isFirst) return 'Start +0';
+              if (isLast) return `+${fmtFull.format(v)} (+${s.followers_growth_pct}%)`;
+              return '+' + fmtCompact.format(v);
+            }
+          } : { show: false }
+        };
+      });
+
+      ch.setOption({
+        animationDuration: 480,
+        animationEasing: 'cubicOut',
+        grid: { left: 52, right: 24, top: 44, bottom: 28 },
+        tooltip: {
+          trigger: 'axis',
+          backgroundColor: col.tipBg,
+          borderWidth: 0,
+          textStyle: { color: col.tipText, fontSize: 12.5 },
+          formatter: params => {
+            const row = series[params[0].dataIndex];
+            return `
+              <div style="font-weight:700;margin-bottom:3px;">${fmtShortDate(row.date)}</div>
+              <div style="color:#4ADE80;font-weight:700;">+${fmtFull.format(row.gain)} net new followers</div>
+              <div>Combined roster: <strong>${fmtFull.format(row.total_followers)}</strong></div>
+            `;
+          }
+        },
+        xAxis: {
+          type: 'category',
+          data: xData,
+          boundaryGap: false,
+          axisLine: { lineStyle: { color: col.line } },
+          axisTick: { show: false },
+          axisLabel: { color: col.muted, fontSize: 11.5 }
+        },
+        yAxis: {
+          type: 'value',
+          min: 0,
+          max: yMax,
+          splitLine: { lineStyle: { color: col.line } },
+          axisLabel: { color: col.muted, fontSize: 11.5, formatter: v => '+' + fmtCompact.format(v) }
+        },
+        series: [{
+          type: 'line',
+          data: styledData,
+          smooth: 0.25,
+          symbol: 'circle',
+          showSymbol: true,
+          lineStyle: { color: col.good, width: 2.8 },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: theme === 'dark' ? 'rgba(74,222,128,0.22)' : 'rgba(22,101,52,0.14)' },
+              { offset: 1, color: 'rgba(22,101,52,0.00)' }
+            ])
+          }
+        }]
+      }, true);
+    }
+
+    function renderAllClientsCumulativeImpChart() {
+      const ch = ensureChart('chartPostMomentum');
+      const col = chartColors();
+      const s = DATA.agency_summary;
+      const rows = s.all_cumulative_impressions || [];
+
+      document.getElementById('postChartTitle').textContent = 'Cumulative organic impressions across all clients';
+      document.getElementById('postChartNote').textContent = `${fmtMonthYear(rows[0].month)} → ${fmtMonthYear(rows[rows.length - 1].month)} · ${fmtFull.format(s.total_posts)} shipped posts`;
+      document.getElementById('postPeakBadge').textContent = `Total ${fmtNum(s.total_impressions)}`;
+
+      const xData = rows.map(r => fmtMonthYear(r.month));
+      const yData = rows.map(r => r.cumulative_impressions);
+      const maxV = Math.max(...yData, 100000);
+      const yMax = Math.ceil((maxV * 1.24) / 500000) * 500000;
+
+      const labelIdx = new Set([0, yData.length - 1]);
+      if (yData.length >= 6) {
+        labelIdx.add(Math.floor((yData.length - 1) * 0.36));
+        labelIdx.add(Math.floor((yData.length - 1) * 0.68));
+      }
+
+      const styledData = yData.map((v, i) => {
+        const isFirst = i === 0;
+        const isLast = i === yData.length - 1;
+        const showLbl = labelIdx.has(i);
+        return {
+          value: v,
+          symbolSize: (isFirst || isLast) ? 9 : (showLbl ? 6 : 4),
+          itemStyle: {
+            color: isLast ? col.good : col.accent,
+            borderColor: theme === 'dark' ? '#141619' : '#FFFFFF',
+            borderWidth: 2
+          },
+          label: showLbl ? {
+            show: true,
+            position: 'top',
+            align: isFirst ? 'left' : (isLast ? 'right' : 'center'),
+            distance: isLast ? 10 : 8,
+            backgroundColor: isLast ? col.good : (isFirst ? col.accent : 'transparent'),
+            color: isLast ? col.goodInk : (isFirst ? col.accentInv : col.ink),
+            padding: (isLast || isFirst) ? [4, 9] : [0, 0],
+            borderRadius: 99,
+            fontSize: (isLast || isFirst) ? 11.5 : 11,
+            fontWeight: 700,
+            formatter: () => isLast ? `${fmtNum(v)} total` : fmtNum(v)
+          } : { show: false }
+        };
+      });
+
+      ch.setOption({
+        animationDuration: 480,
+        grid: { left: 52, right: 24, top: 44, bottom: 28 },
+        tooltip: {
+          trigger: 'axis',
+          backgroundColor: col.tipBg,
+          borderWidth: 0,
+          textStyle: { color: col.tipText, fontSize: 12.5 },
+          formatter: params => {
+            const r = rows[params[0].dataIndex];
+            return `
+              <div style="font-weight:700;margin-bottom:3px;">${fmtMonthYear(r.month)}</div>
+              <div><strong>${fmtFull.format(r.cumulative_impressions)}</strong> cumulative impressions</div>
+              <div style="color:#4ADE80;font-weight:600;">+${fmtFull.format(r.monthly_impressions)} added this period (${r.posts} posts)</div>
+            `;
+          }
+        },
+        xAxis: {
+          type: 'category',
+          data: xData,
+          boundaryGap: false,
+          axisLine: { lineStyle: { color: col.line } },
+          axisTick: { show: false },
+          axisLabel: { color: col.muted, fontSize: 11 }
+        },
+        yAxis: {
+          type: 'value',
+          min: 0,
+          max: yMax,
+          splitLine: { lineStyle: { color: col.line } },
+          axisLabel: { color: col.muted, fontSize: 11.5, formatter: v => fmtCompact.format(v) }
+        },
+        series: [{
+          type: 'line',
+          data: styledData,
+          smooth: 0.25,
+          symbol: 'circle',
+          showSymbol: true,
+          lineStyle: { color: col.accent, width: 2.6 },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: col.areaTop },
+              { offset: 1, color: col.areaBot }
+            ])
+          }
+        }]
+      }, true);
+    }
+
+    function renderAllClientsTopPosts() {
+      // Top #1 post from each client, ranked across the whole agency (top 5)
+      const combined = DATA.clients
+        .filter(c => c.top_posts && c.top_posts.length > 0)
+        .map(c => ({ client: c, post: c.top_posts[0] }))
+        .sort((a, b) => b.post.impressions - a.post.impressions)
+        .slice(0, 5);
+
+      if (selectedPostIdx >= combined.length) selectedPostIdx = 0;
+
+      const listEl = document.getElementById('bestPostsList');
+      listEl.innerHTML = combined.map((item, idx) => {
+        const c = item.client;
+        const p = item.post;
+        const blurred = isClientBlurred(c);
+        const authorLabel = blurred ? c.alias : c.name;
+        return `
+          <button class="post-row ${idx === selectedPostIdx ? 'selected' : ''}" data-pidx="${idx}" type="button">
+            <div class="post-row-top">
+              <span class="post-rank num">0${idx + 1} · ${escapeHtml(authorLabel)} · ${fmtShortDate(p.date)}</span>
+              ${p.multiple > 0 ? `<span class="post-mult num">${p.multiple}× baseline</span>` : ''}
+            </div>
+            <div class="post-hook">${escapeHtml(p.title)}</div>
+            <div class="post-stats-row num">
+              <span><strong>${fmtNum(p.impressions)}</strong> imp</span>
+              <span><strong>${fmtFull.format(p.likes)}</strong> likes</span>
+              <span><strong>${fmtFull.format(p.comments)}</strong> comments</span>
+              <span><strong>${p.er}%</strong> ER</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.post-row').forEach(row => {
+        row.addEventListener('click', () => {
+          selectedPostIdx = Number(row.dataset.pidx);
+          postExpanded = false;
+          renderAllClientsTopPosts();
+        });
+      });
+
+      const chosen = combined[selectedPostIdx];
+      renderLinkedInAndTeardown(chosen.client, chosen.post, true);
+    }
+
+    function renderSpotlight() {
+      if (selectedIdx === -1) {
+        renderAllClientsSpotlight();
+        return;
+      }
+      const c = DATA.clients[selectedIdx];
+      const blurred = isClientBlurred(c);
+
+      document.getElementById('followerChartTitle').textContent = 'Follower growth trajectory';
+      document.getElementById('postChartTitle').textContent = 'Post impressions & breakout spikes';
+
+      const avatarWrap = document.getElementById('spotAvatarWrap');
+      avatarWrap.innerHTML = `<img id="spotAvatar" src="${c.avatar}" class="${blurred ? 'blur-photo' : ''}" alt="Client portrait" /><div class="avatar-blur-tag">Hidden</div>`;
+      avatarWrap.classList.toggle('is-blurred', blurred);
+
+      const nameEl = document.getElementById('spotName');
+      nameEl.textContent = c.name;
+      nameEl.classList.toggle('blur-text', blurred);
+
+      document.getElementById('spotRole').textContent = blurred ? `Confidential · ${c.alias}` : c.role;
+      const pledgeEl = document.getElementById('spotPledgeBadge');
+      pledgeEl.style.display = c.pledge_hit ? 'inline-flex' : 'none';
+      pledgeEl.textContent = '100K pledge hit';
+      document.getElementById('spotActiveDaysTag').textContent = `${c.active_posting_days} active posting days`;
+
+      const blurBtn = document.getElementById('btnSpotBlur');
+      blurBtn.classList.toggle('active', blurred);
+      document.getElementById('spotBlurText').textContent = blurred ? 'Blurred' : 'Blur client';
+
+      const kpis = [
+        {
+          k: 'Total impressions',
+          v: fmtNum(c.total_impressions),
+          sub: `<strong>${fmtNum(c.imp_per_active_day)}</strong> / posting day · ${fmtFull.format(c.posts_count)} posts`,
+          good: false
+        },
+        {
+          k: 'Follower growth',
+          v: c.followers_gain > 0 ? `+${fmtFull.format(c.followers_gain)}` : fmtFull.format(c.followers_end),
+          sub: c.followers_gain > 0
+            ? `<strong>+${c.followers_pct}%</strong> (${fmtFull.format(c.followers_start)} → ${fmtFull.format(c.followers_end)})`
+            : `${fmtFull.format(c.followers_end)} followers`,
+          good: c.followers_gain > 0
+        },
+        {
+          k: 'Active posting days',
+          v: `${c.active_posting_days} days`,
+          sub: c.followers_per_active_day > 0
+            ? `<strong>+${c.followers_per_active_day} new followers</strong> / posting day`
+            : `${fmtShortDate(c.first_post_date)} – ${fmtShortDate(c.last_post_date)}`,
+          good: false
+        },
+        {
+          k: 'Peak single post',
+          v: fmtNum(c.peak_post_impressions),
+          sub: c.breakout_multiple > 0
+            ? `<strong>${c.breakout_multiple}×</strong> median baseline (${fmtNum(c.baseline_impressions)})`
+            : `Top 10% threshold: ${fmtNum(c.top_decile_impressions)}`,
+          good: false
+        }
+      ];
+
+      document.getElementById('spotKpis').innerHTML = kpis.map(k => `
+        <div class="rule-col">
+          <div class="rule-k">${k.k}</div>
+          <div class="rule-v num ${k.good ? 'is-good' : ''}">${k.v}</div>
+          <div class="rule-sub">${k.sub}</div>
+        </div>
+      `).join('');
+
+      renderFollowerChart(c);
+      renderPostMomentumChart(c);
+      renderBestPostsAndBreakdown(c);
+    }
+
+    function renderFollowerChart(c) {
+      const ch = ensureChart('chartFollowers');
+      const col = chartColors();
+      const series = c.follower_series || [];
+
+      const noteEl = document.getElementById('followerChartNote');
+      const badgeEl = document.getElementById('followerGrowthBadge');
+
+      const hasSeries = series.length >= 2;
+      const startVal = hasSeries ? series[0].followers : Math.max(100, c.followers_end - c.followers_gain);
+      const endVal = hasSeries ? series[series.length - 1].followers : c.followers_end;
+      const gain = endVal - startVal;
+      const pct = startVal > 0 ? ((gain / startVal) * 100).toFixed(1) : '0.0';
+      const startDateLbl = hasSeries ? fmtShortDate(series[0].date) : fmtShortDate(c.first_post_date);
+      const endDateLbl = hasSeries ? fmtShortDate(series[series.length - 1].date) : fmtShortDate(c.last_post_date);
+
+      noteEl.textContent = `${fmtFull.format(startVal)} (${startDateLbl}) → ${fmtFull.format(endVal)} (${endDateLbl}) across ${c.active_posting_days} active posting days`;
+      badgeEl.textContent = gain > 0 ? `+${fmtFull.format(gain)} (+${pct}%)` : `${fmtFull.format(endVal)} total`;
+
+      const xData = hasSeries ? series.map(p => fmtShortDate(p.date)) : [startDateLbl, endDateLbl];
+      const yData = hasSeries ? series.map(p => p.followers) : [startVal, endVal];
+      const minV = Math.min(...yData);
+      const maxV = Math.max(...yData);
+      const pad = Math.max(20, Math.round((maxV - minV) * 0.22));
+      const yMin = Math.max(0, Math.floor((minV - pad) / 10) * 10);
+      const yMax = Math.ceil((maxV + pad * 1.45) / 10) * 10;
+
+      const labelIdx = new Set([0, yData.length - 1]);
+      if (yData.length >= 6) {
+        labelIdx.add(Math.floor((yData.length - 1) * 0.35));
+        labelIdx.add(Math.floor((yData.length - 1) * 0.68));
+      } else if (yData.length >= 3) {
+        labelIdx.add(Math.floor((yData.length - 1) / 2));
+      }
+
+      const styledData = yData.map((v, i) => {
+        const isFirst = i === 0;
+        const isLast = i === yData.length - 1;
+        const showLbl = labelIdx.has(i);
+        return {
+          value: v,
+          symbolSize: (isFirst || isLast) ? 9 : (showLbl ? 6 : 4),
+          itemStyle: {
+            color: isLast ? col.good : col.accent,
+            borderColor: theme === 'dark' ? '#141619' : '#FFFFFF',
+            borderWidth: 2
+          },
+          label: showLbl ? {
+            show: true,
+            position: isLast ? 'top' : 'top',
+            align: isFirst ? 'left' : (isLast ? 'right' : 'center'),
+            distance: isLast ? 10 : 8,
+            backgroundColor: isLast ? col.good : (isFirst ? col.accent : 'transparent'),
+            color: isLast ? col.goodInk : (isFirst ? col.accentInv : col.ink),
+            padding: (isLast || isFirst) ? [4, 9] : [0, 0],
+            borderRadius: 99,
+            fontSize: (isLast || isFirst) ? 11.5 : 11,
+            fontWeight: 700,
+            formatter: () => {
+              if (isFirst) return `Start ${fmtFull.format(v)}`;
+              if (isLast) return `${fmtFull.format(v)} (+${pct}%)`;
+              return fmtCompact.format(v);
+            }
+          } : { show: false }
+        };
+      });
+
+      ch.setOption({
+        animationDuration: 480,
+        animationEasing: 'cubicOut',
+        grid: { left: 52, right: 24, top: 44, bottom: 28 },
+        tooltip: {
+          trigger: 'axis',
+          backgroundColor: col.tipBg,
+          borderWidth: 0,
+          textStyle: { color: col.tipText, fontSize: 12.5 },
+          formatter: params => {
+            const p = params[0];
+            const d = p.value - startVal;
+            const pc = startVal > 0 ? ((d / startVal) * 100).toFixed(1) : '0.0';
+            return `
+              <div style="font-weight:700;margin-bottom:3px;">${p.axisValue}</div>
+              <div><strong>${fmtFull.format(p.value)}</strong> followers</div>
+              <div style="color:#4ADE80;font-weight:600;">${d >= 0 ? '+' : ''}${fmtFull.format(d)} (${d >= 0 ? '+' : ''}${pc}% from start)</div>
+            `;
+          }
+        },
+        xAxis: {
+          type: 'category',
+          data: xData,
+          boundaryGap: false,
+          axisLine: { lineStyle: { color: col.line } },
+          axisTick: { show: false },
+          axisLabel: { color: col.muted, fontSize: 11.5 }
+        },
+        yAxis: {
+          type: 'value',
+          min: yMin,
+          max: yMax,
+          splitLine: { lineStyle: { color: col.line } },
+          axisLabel: { color: col.muted, fontSize: 11.5, formatter: v => fmtCompact.format(v) }
+        },
+        series: [{
+          type: 'line',
+          data: styledData,
+          smooth: 0.22,
+          symbol: 'circle',
+          showSymbol: true,
+          lineStyle: { color: col.accent, width: 2.5 },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: col.areaTop },
+              { offset: 1, color: col.areaBot }
+            ])
+          }
+        }]
+      }, true);
+    }
+
+    function renderPostMomentumChart(c) {
+      const ch = ensureChart('chartPostMomentum');
+      const col = chartColors();
+      const timeline = c.post_timeline || [];
+      const noteEl = document.getElementById('postChartNote');
+      const badgeEl = document.getElementById('postPeakBadge');
+
+      if (timeline.length === 0) {
+        noteEl.textContent = `Median ${fmtFull.format(c.baseline_impressions)} → Top 10% ${fmtFull.format(c.top_decile_impressions)} (${c.active_posting_days} active days)`;
+        badgeEl.textContent = `Total ${fmtNum(c.total_impressions)}`;
+        ch.setOption({
+          grid: { left: 52, right: 20, top: 36, bottom: 28 },
+          xAxis: { type: 'category', data: ['Median Post', 'Top 10% Post', 'Cumulative Reach'], axisLabel: { color: col.muted, fontSize: 11.5 }, axisLine: { lineStyle: { color: col.line } } },
+          yAxis: { type: 'value', splitLine: { lineStyle: { color: col.line } }, axisLabel: { color: col.muted, fontSize: 11.5, formatter: v => fmtCompact.format(v) } },
+          series: [{
+            type: 'bar',
+            barMaxWidth: 48,
+            label: { show: true, position: 'top', color: col.ink, fontSize: 11.5, fontWeight: 700, formatter: p => fmtNum(p.value) },
+            data: [
+              { value: c.baseline_impressions, itemStyle: { color: col.barBase, borderRadius: [6, 6, 0, 0] } },
+              { value: c.top_decile_impressions, itemStyle: { color: col.barBanger, borderRadius: [6, 6, 0, 0] } },
+              { value: c.total_impressions, itemStyle: { color: col.good, borderRadius: [6, 6, 0, 0] } }
+            ]
+          }]
+        }, true);
+        return;
+      }
+
+      const bangers = timeline.filter(p => p.is_banger).length;
+      const topIndices = timeline
+        .map((p, i) => ({ i, imp: p.impressions }))
+        .sort((a, b) => b.imp - a.imp)
+        .slice(0, 3)
+        .map(x => x.i);
+      const peakIdx = topIndices[0];
+      const topSet = new Set(topIndices);
+
+      noteEl.textContent = `Last ${timeline.length} posts · ${bangers} top-decile breakouts vs ${fmtFull.format(c.baseline_impressions)} median`;
+      badgeEl.textContent = c.breakout_multiple > 0
+        ? `Peak ${fmtNum(timeline[peakIdx].impressions)} (${c.breakout_multiple}×)`
+        : `Peak ${fmtNum(timeline[peakIdx].impressions)}`;
+
+      ch.setOption({
+        animationDuration: 480,
+        grid: { left: 52, right: 20, top: 40, bottom: 28 },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          backgroundColor: col.tipBg,
+          borderWidth: 0,
+          textStyle: { color: col.tipText, fontSize: 12.5 },
+          formatter: params => {
+            const p = timeline[params[0].dataIndex];
+            const mult = c.baseline_impressions > 0 ? (p.impressions / c.baseline_impressions).toFixed(1) + '× baseline' : '';
+            return `
+              <div style="max-width:260px;white-space:normal;">
+                <div style="font-weight:700;margin-bottom:4px;">${fmtShortDate(p.date)} ${p.is_banger ? '· Top 10%' : ''}</div>
+                <div style="opacity:.86;margin-bottom:6px;">“${p.title}”</div>
+                <div><strong>${fmtFull.format(p.impressions)}</strong> imp ${mult ? '· ' + mult : ''}</div>
+                <div style="opacity:.78;">${p.likes} likes · ${p.comments} comments · ${p.er}% ER</div>
+              </div>
+            `;
+          }
+        },
+        xAxis: {
+          type: 'category',
+          data: timeline.map(p => fmtShortDate(p.date)),
+          axisLine: { lineStyle: { color: col.line } },
+          axisTick: { show: false },
+          axisLabel: { color: col.muted, fontSize: 11 }
+        },
+        yAxis: {
+          type: 'value',
+          splitLine: { lineStyle: { color: col.line } },
+          axisLabel: { color: col.muted, fontSize: 11.5, formatter: v => fmtCompact.format(v) }
+        },
+        series: [{
+          type: 'bar',
+          barMaxWidth: 18,
+          data: timeline.map((p, i) => {
+            const isPeak = i === peakIdx;
+            const showLbl = topSet.has(i);
+            return {
+              value: p.impressions,
+              itemStyle: {
+                color: isPeak ? col.good : (p.is_banger ? col.barBanger : col.barBase),
+                borderRadius: [4, 4, 0, 0]
+              },
+              label: showLbl ? {
+                show: true,
+                position: 'top',
+                distance: 6,
+                backgroundColor: isPeak ? col.good : 'transparent',
+                color: isPeak ? col.goodInk : col.ink,
+                padding: isPeak ? [3, 8] : [0, 0],
+                borderRadius: 99,
+                fontSize: 11,
+                fontWeight: 700,
+                formatter: () => fmtNum(p.impressions)
+              } : { show: false }
+            };
+          }),
+          markLine: c.baseline_impressions > 0 ? {
+            symbol: 'none',
+            label: {
+              show: true,
+              position: 'insideEndTop',
+              formatter: `Median ${fmtNum(c.baseline_impressions)}`,
+              color: col.muted,
+              fontSize: 11,
+              fontWeight: 600
+            },
+            lineStyle: { color: col.muted, type: 'dashed', width: 1.5 },
+            data: [{ yAxis: c.baseline_impressions }]
+          } : undefined
+        }]
+      }, true);
+    }
+
+    function renderLinkedInAndTeardown(c, activePost, isPrimary) {
+      const blurred = isClientBlurred(c);
+      const fb = c.featured_breakdown;
+
+      const liAvWrap = document.getElementById('liAvatarWrap');
+      const liAv = document.getElementById('liAvatar');
+      liAv.src = c.avatar;
+      liAv.classList.toggle('blur-photo', blurred);
+      liAvWrap.classList.toggle('is-blurred', blurred);
+
+      const liName = document.getElementById('liAuthorName');
+      liName.textContent = c.name;
+      liName.classList.toggle('blur-text', blurred);
+      document.getElementById('liAuthorRole').textContent = blurred ? c.alias : c.role;
+      document.getElementById('liPostDate').textContent = fmtShortDate(activePost.date) + ', ' + (activePost.date || '2026').slice(0, 4);
+
+      const copyText = isPrimary
+        ? fb.excerpt
+        : `${activePost.title}\n\nPublished ${fmtShortDate(activePost.date)} — outperformed ${blurred ? 'the client’s' : c.name.split(' ')[0] + '’s'} median baseline by ${activePost.multiple}× with ${fmtFull.format(activePost.likes)} reactions and ${fmtFull.format(activePost.comments)} comments.`;
+
+      const copyEl = document.getElementById('liPostCopy');
+      copyEl.textContent = copyText;
+      const isLong = copyText.length > 290;
+      copyEl.classList.toggle('clamped', isLong && !postExpanded);
+      const moreBtn = document.getElementById('liMoreBtn');
+      moreBtn.style.display = isLong ? 'inline-block' : 'none';
+      moreBtn.textContent = postExpanded ? 'see less' : '…see more';
+
+      document.getElementById('liLikesCount').textContent = fmtFull.format(activePost.likes);
+      const repStr = activePost.reposts > 0 ? ` • ${fmtFull.format(activePost.reposts)} reposts` : '';
+      document.getElementById('liCommentsReposts').textContent = `${fmtFull.format(activePost.comments)} comments${repStr}`;
+      document.getElementById('liImpressionsFooter').textContent = `${fmtFull.format(activePost.impressions)} impressions`;
+      document.getElementById('liAnalyticsRight').textContent = activePost.multiple > 0 ? `${activePost.multiple}× baseline · ${activePost.er}% ER` : `${activePost.er}% ER`;
+
+      const teleItems = [
+        { k: 'Hook pattern', v: isPrimary ? fb.hook_type : 'Story / Insight' },
+        { k: 'Hook length', v: isPrimary ? `${fb.hook_words} words` : `${activePost.title.split(/\s+/).length} words` },
+        { k: 'Posted on', v: isPrimary ? fb.day : fmtShortDate(activePost.date) },
+        { k: '24h velocity', v: isPrimary ? fmtNum(fb.velocity_24h) : `${activePost.multiple}× lift` }
+      ];
+      document.getElementById('postTelemetry').innerHTML = teleItems.map(t => `
+        <div>
+          <div class="tele-k">${t.k}</div>
+          <div class="tele-v num">${t.v}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('whyList').innerHTML = fb.why_it_worked.map((w, i) => `
+        <div class="why-item">
+          <div class="why-num num">0${i + 1}</div>
+          <div>
+            <div class="why-title">${escapeHtml(w.label)}</div>
+            <div class="why-desc">${escapeHtml(w.detail)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBestPostsAndBreakdown(c) {
+      const listEl = document.getElementById('bestPostsList');
+      const topPosts = c.top_posts && c.top_posts.length ? c.top_posts : [{
+        title: c.featured_breakdown.post_title,
+        date: '2026-10-27',
+        impressions: c.top_decile_impressions || c.total_impressions,
+        likes: 48,
+        comments: 9,
+        reposts: 3,
+        er: 1.69,
+        multiple: 1.7
+      }];
+
+      if (selectedPostIdx >= topPosts.length) selectedPostIdx = 0;
+
+      listEl.innerHTML = topPosts.map((p, idx) => `
+        <button class="post-row ${idx === selectedPostIdx ? 'selected' : ''}" data-pidx="${idx}" type="button">
+          <div class="post-row-top">
+            <span class="post-rank num">0${idx + 1} · ${fmtShortDate(p.date)}</span>
+            ${p.multiple > 0 ? `<span class="post-mult num">${p.multiple}× baseline</span>` : ''}
+          </div>
+          <div class="post-hook">${escapeHtml(p.title)}</div>
+          <div class="post-stats-row num">
+            <span><strong>${fmtNum(p.impressions)}</strong> imp</span>
+            <span><strong>${fmtFull.format(p.likes)}</strong> likes</span>
+            <span><strong>${fmtFull.format(p.comments)}</strong> comments</span>
+            <span><strong>${p.er}%</strong> ER</span>
+          </div>
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('.post-row').forEach(row => {
+        row.addEventListener('click', () => {
+          selectedPostIdx = Number(row.dataset.pidx);
+          postExpanded = false;
+          renderBestPostsAndBreakdown(c);
+        });
+      });
+
+      renderLinkedInAndTeardown(c, topPosts[selectedPostIdx], selectedPostIdx === 0);
+    }
+
+    function renderAgencyCharts() {
+      const col = chartColors();
+
+      // 1. Monthly Agency Impressions + Posts
+      const mData = DATA.monthly_agency;
+      const chM = ensureChart('chartMonthlyAgency');
+      const peakM = mData.reduce((a, b) => b.impressions > a.impressions ? b : a, mData[0]);
+      const firstM = mData[0];
+
+      document.getElementById('monthlyNote').textContent = `${fmtMonthYear(firstM.month)} (${fmtNum(firstM.impressions)}) → Peak ${fmtMonthYear(peakM.month)} (${fmtNum(peakM.impressions)}) across ${peakM.posts} posts`;
+      document.getElementById('monthlyGrowthBadge').textContent = `Peak ${fmtNum(peakM.impressions)}/mo`;
+
+      chM.setOption({
+        animationDuration: 500,
+        grid: { left: 54, right: 44, top: 40, bottom: 28 },
+        tooltip: {
+          trigger: 'axis',
+          backgroundColor: col.tipBg,
+          borderWidth: 0,
+          textStyle: { color: col.tipText, fontSize: 12.5 },
+          formatter: params => {
+            const row = mData[params[0].dataIndex];
+            return `
+              <div style="font-weight:700;margin-bottom:4px;">${fmtMonthYear(row.month)}</div>
+              <div><strong>${fmtFull.format(row.impressions)}</strong> organic impressions</div>
+              <div>${row.posts} posts · ${fmtFull.format(row.engagements)} engagements</div>
+            `;
+          }
+        },
+        xAxis: {
+          type: 'category',
+          data: mData.map(m => fmtMonthYear(m.month)),
+          axisLine: { lineStyle: { color: col.line } },
+          axisTick: { show: false },
+          axisLabel: { color: col.muted, fontSize: 11 }
+        },
+        yAxis: [
+          {
+            type: 'value',
+            splitLine: { lineStyle: { color: col.line } },
+            axisLabel: { color: col.muted, fontSize: 11, formatter: v => fmtCompact.format(v) }
+          },
+          {
+            type: 'value',
+            splitLine: { show: false },
+            axisLabel: { color: col.muted, fontSize: 11, formatter: v => `${v}p` }
+          }
+        ],
+        series: [
+          {
+            name: 'Impressions',
+            type: 'bar',
+            barMaxWidth: 32,
+            data: mData.map(m => {
+              const isPeak = m.month === peakM.month;
+              return {
+                value: m.impressions,
+                itemStyle: {
+                  color: isPeak ? col.good : col.barBase,
+                  borderRadius: [5, 5, 0, 0]
+                },
+                label: {
+                  show: true,
+                  position: 'top',
+                  distance: 6,
+                  backgroundColor: isPeak ? col.good : 'transparent',
+                  color: isPeak ? col.goodInk : col.ink,
+                  padding: isPeak ? [3, 8] : [0, 0],
+                  borderRadius: 99,
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  formatter: () => fmtNum(m.impressions)
+                }
+              };
+            })
+          },
+          {
+            name: 'Posts shipped',
+            type: 'line',
+            yAxisIndex: 1,
+            smooth: 0.25,
+            symbol: 'circle',
+            symbolSize: 5,
+            lineStyle: { color: col.sage, width: 2 },
+            itemStyle: { color: col.sage },
+            data: mData.map(m => m.posts)
+          }
+        ]
+      }, true);
+
+      // 2. Day of Week Chart
+      const chD = ensureChart('chartDow');
+      const dow = DATA.day_of_week;
+      const bestDay = dow.reduce((a, b) => b.avg_impressions > a.avg_impressions ? b : a, dow[0]);
+      const lowDay = dow.reduce((a, b) => b.avg_impressions < a.avg_impressions ? b : a, dow[0]);
+      const liftPct = lowDay.avg_impressions > 0 ? Math.round(((bestDay.avg_impressions - lowDay.avg_impressions) / lowDay.avg_impressions) * 100) : 0;
+
+      document.getElementById('dowNote').textContent = `${bestDay.day} averages ${fmtFull.format(bestDay.avg_impressions)} imp/post vs ${lowDay.day}’s ${fmtFull.format(lowDay.avg_impressions)}`;
+      document.getElementById('dowBestBadge').textContent = `${bestDay.day} +${liftPct}% vs ${lowDay.day}`;
+
+      chD.setOption({
+        animationDuration: 500,
+        grid: { left: 48, right: 16, top: 40, bottom: 28 },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          backgroundColor: col.tipBg,
+          borderWidth: 0,
+          textStyle: { color: col.tipText, fontSize: 12.5 },
+          formatter: params => {
+            const row = dow[params[0].dataIndex];
+            return `<div style="font-weight:700">${row.day}</div><div><strong>${fmtFull.format(row.avg_impressions)}</strong> avg imp / post</div><div>${row.posts} posts tracked</div>`;
+          }
+        },
+        xAxis: {
+          type: 'category',
+          data: dow.map(d => d.day),
+          axisLine: { lineStyle: { color: col.line } },
+          axisTick: { show: false },
+          axisLabel: { color: col.ink, fontSize: 12, fontWeight: 600 }
+        },
+        yAxis: {
+          type: 'value',
+          splitLine: { lineStyle: { color: col.line } },
+          axisLabel: { color: col.muted, fontSize: 11, formatter: v => fmtCompact.format(v) }
+        },
+        series: [{
+          type: 'bar',
+          barMaxWidth: 32,
+          data: dow.map(d => {
+            const isBest = d.day === bestDay.day;
+            return {
+              value: d.avg_impressions,
+              itemStyle: {
+                color: isBest ? col.good : col.barBase,
+                borderRadius: [5, 5, 0, 0]
+              },
+              label: {
+                show: true,
+                position: 'top',
+                distance: 6,
+                backgroundColor: isBest ? col.good : 'transparent',
+                color: isBest ? col.goodInk : col.ink,
+                padding: isBest ? [3, 8] : [0, 0],
+                borderRadius: 99,
+                fontSize: 11,
+                fontWeight: 700,
+                formatter: () => fmtNum(d.avg_impressions)
+              }
+            };
+          })
+        }]
+      }, true);
+    }
+
+    function buildMiniSparkSvg(series) {
+      if (!series || series.length < 2) {
+        return `<svg class="mini-spark" viewBox="0 0 88 30"><path d="M2 24 L28 20 L56 14 L86 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+      }
+      const vals = series.map(s => s.followers);
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
+      const span = Math.max(1, max - min);
+      const pts = vals.map((v, i) => {
+        const x = 2 + (i / (vals.length - 1)) * 84;
+        const y = 26 - ((v - min) / span) * 22;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `<svg class="mini-spark" viewBox="0 0 88 30" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function renderWall() {
+      const grid = document.getElementById('wallGrid');
+      grid.innerHTML = DATA.clients.map((c, idx) => {
+        const blurred = isClientBlurred(c);
+        const topHook = (c.top_posts && c.top_posts[0]) ? c.top_posts[0].title : c.featured_breakdown.post_title;
+        return `
+          <article class="client-card ${idx === selectedIdx ? 'active-card' : ''}" data-cidx="${idx}" data-name="client-card-${c.slug}">
+            <div class="cc-top">
+              <div class="cc-id">
+                <div class="avatar-frame cc-avatar ${blurred ? 'is-blurred' : ''}">
+                  <img src="${c.avatar}" class="${blurred ? 'blur-photo' : ''}" alt="" />
+                  <div class="avatar-blur-tag">Blur</div>
+                </div>
+                <div style="min-width:0; flex:1;">
+                  <div class="cc-name">
+                    <span class="${blurred ? 'blur-text' : ''}">${escapeHtml(c.name)}</span>
+                    <span class="spot-x">×</span> l.a.a.s
+                  </div>
+                  <div class="cc-alias">${escapeHtml(blurred ? c.alias : c.role)}</div>
+                </div>
+              </div>
+              <button class="btn card-blur-btn ${blurred ? 'active' : ''}" data-slug="${c.slug}" type="button" style="height:30px;padding:0 12px;font-size:12.5px;">
+                ${blurred ? 'Blurred' : 'Blur'}
+              </button>
+            </div>
+
+            <div class="cc-metrics num">
+              <div>
+                <div class="cc-m-label">Impressions</div>
+                <div class="cc-m-val">${fmtNum(c.total_impressions)}</div>
+                <div class="cc-m-sub neutral">${fmtNum(c.imp_per_active_day)}/post day</div>
+              </div>
+              <div>
+                <div class="cc-m-label">Followers</div>
+                <div class="cc-m-val">${c.followers_gain > 0 ? '+' + fmtFull.format(c.followers_gain) : fmtNum(c.followers_end)}</div>
+                <div class="cc-m-sub">${c.followers_pct > 0 ? '+' + c.followers_pct + '%' : fmtNum(c.followers_end)}</div>
+              </div>
+              <div>
+                <div class="cc-m-label">Active days</div>
+                <div class="cc-m-val">${c.active_posting_days} days</div>
+                <div class="cc-m-sub" title="Average new followers gained per active posting day">${c.followers_per_active_day > 0 ? '+' + c.followers_per_active_day + ' fol/day' : c.posts_count + ' posts'}</div>
+              </div>
+              <div>
+                <div class="cc-m-label">Peak post</div>
+                <div class="cc-m-val">${fmtNum(c.peak_post_impressions)}</div>
+                <div class="cc-m-sub neutral">${c.breakout_multiple > 0 ? c.breakout_multiple + '× median' : 'Top 10%'}</div>
+              </div>
+            </div>
+
+            <div class="cc-spark-row">
+              <div class="cc-hook">“${escapeHtml(topHook)}”</div>
+              ${buildMiniSparkSvg(c.follower_series)}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.card-blur-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const slug = btn.dataset.slug;
+          if (globalBlur) {
+            globalBlur = false;
+            DATA.clients.forEach(cl => blurredSlugs.add(cl.slug));
+            blurredSlugs.delete(slug);
+          } else if (blurredSlugs.has(slug)) {
+            blurredSlugs.delete(slug);
+          } else {
+            blurredSlugs.add(slug);
+          }
+          syncGlobalBlurButtons();
+          renderAllClientViews();
+        });
+      });
+
+      grid.querySelectorAll('.client-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedIdx = Number(card.dataset.cidx);
+          selectedPostIdx = 0;
+          postExpanded = false;
+          renderAllClientViews();
+          document.getElementById('spotlightSection').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    }
+
+    function syncGlobalBlurButtons() {
+      const btn = document.getElementById('btnGlobalBlur');
+      btn.classList.toggle('active', globalBlur);
+      document.getElementById('globalBlurLabel').textContent = globalBlur ? 'All blurred' : 'Blur all';
+    }
+
+    function toggleGlobalBlur() {
+      globalBlur = !globalBlur;
+      if (!globalBlur) blurredSlugs.clear();
+      syncGlobalBlurButtons();
+      renderAllClientViews();
+    }
+
+    function toggleTheme() {
+      theme = theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeLabel').textContent = theme === 'light' ? 'Dark' : 'Light';
+      renderSpotlight();
+      renderAgencyCharts();
+    }
+
+    function toggleReelFrame() {
+      reelFrame = !reelFrame;
+      document.body.classList.toggle('reel-frame', reelFrame);
+      document.getElementById('btnReelFrame').classList.toggle('active', reelFrame);
+      setTimeout(() => Object.values(charts).forEach(ch => ch && ch.resize()), 320);
+    }
+
+    function toggleHud() {
+      hudHidden = !hudHidden;
+      document.getElementById('topBar').classList.toggle('hud-hidden', hudHidden);
+      document.body.classList.toggle('hud-is-hidden', hudHidden);
+    }
+
+    function toggleAutoScroll() {
+      autoScrolling = !autoScrolling;
+      const btn = document.getElementById('btnAutoScroll');
+      btn.classList.toggle('active', autoScrolling);
+      document.getElementById('autoScrollLabel').textContent = autoScrolling ? 'Pause scroll' : 'Auto-scroll';
+      if (autoScrolling) {
+        const step = () => {
+          if (!autoScrolling) return;
+          const px = scrollSpeed === 1 ? 0.75 : (scrollSpeed === 2 ? 1.5 : 2.6);
+          window.scrollBy(0, px);
+          if ((window.innerHeight + window.scrollY) >= document.body.scrollHeight - 2) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            toggleAutoScroll();
+            return;
+          }
+          scrollRaf = requestAnimationFrame(step);
+        };
+        scrollRaf = requestAnimationFrame(step);
+      } else if (scrollRaf) {
+        cancelAnimationFrame(scrollRaf);
+      }
+    }
+
+    function cycleSpeed() {
+      scrollSpeed = scrollSpeed === 1 ? 2 : (scrollSpeed === 2 ? 3 : 1);
+      document.getElementById('btnSpeed').textContent = `${scrollSpeed}×`;
+    }
+
+    function stepClient(delta) {
+      // Cycle smoothly across [-1 (All clients), 0..N-1]
+      const total = DATA.clients.length + 1;
+      const pos = selectedIdx + 1; // 0..N
+      const nextPos = (pos + delta + total) % total;
+      selectedIdx = nextPos - 1;
+      selectedPostIdx = 0;
+      postExpanded = false;
+      renderAllClientViews();
+    }
+
+    function renderAllClientViews() {
+      renderRosterStrip();
+      renderSpotlight();
+      renderAgencyCharts();
+      renderWall();
+      if (window.mausbot && typeof window.mausbot.setContext === 'function') {
+        if (selectedIdx === -1) {
+          const s = DATA.agency_summary;
+          window.mausbot.setContext(`Viewing All clients (${fmtNum(s.total_impressions)} imp, +${fmtFull.format(s.total_followers_gained)} followers across ${s.total_active_posting_days} active days), globalBlur=${globalBlur}, theme=${theme}`);
+        } else {
+          const c = DATA.clients[selectedIdx];
+          window.mausbot.setContext(`Viewing ${c.name} (${fmtNum(c.total_impressions)} imp, ${c.active_posting_days} active days), globalBlur=${globalBlur}, theme=${theme}`);
+        }
+      }
+    }
+
+    // Events
+    document.getElementById('btnGlobalBlur').addEventListener('click', toggleGlobalBlur);
+    document.getElementById('btnTheme').addEventListener('click', toggleTheme);
+    document.getElementById('btnReelFrame').addEventListener('click', toggleReelFrame);
+    document.getElementById('btnAutoScroll').addEventListener('click', toggleAutoScroll);
+    document.getElementById('btnSpeed').addEventListener('click', cycleSpeed);
+    document.getElementById('btnHideBar').addEventListener('click', toggleHud);
+    document.getElementById('btnRevealBar').addEventListener('click', toggleHud);
+
+    document.getElementById('liMoreBtn').addEventListener('click', () => {
+      postExpanded = !postExpanded;
+      if (selectedIdx === -1) renderAllClientsTopPosts();
+      else renderBestPostsAndBreakdown(DATA.clients[selectedIdx]);
+    });
+
+    document.getElementById('btnSpotBlur').addEventListener('click', () => {
+      if (selectedIdx === -1) {
+        toggleGlobalBlur();
+        return;
+      }
+      const slug = DATA.clients[selectedIdx].slug;
+      if (globalBlur) {
+        globalBlur = false;
+        DATA.clients.forEach(cl => blurredSlugs.add(cl.slug));
+        blurredSlugs.delete(slug);
+      } else if (blurredSlugs.has(slug)) {
+        blurredSlugs.delete(slug);
+      } else {
+        blurredSlugs.add(slug);
+      }
+      syncGlobalBlurButtons();
+      renderAllClientViews();
+    });
+
+    document.getElementById('btnPrevClient').addEventListener('click', () => stepClient(-1));
+    document.getElementById('btnNextClient').addEventListener('click', () => stepClient(1));
+
+    window.addEventListener('keydown', e => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'b') toggleGlobalBlur();
+      else if (k === 't') toggleTheme();
+      else if (k === 's') toggleAutoScroll();
+      else if (k === 'r') toggleReelFrame();
+      else if (k === 'h') toggleHud();
+      else if (k === 'arrowright') stepClient(1);
+      else if (k === 'arrowleft') stepClient(-1);
+    });
+
+    window.addEventListener('resize', () => {
+      Object.values(charts).forEach(ch => ch && ch.resize());
+    });
+
+    fetch('./data.json')
+      .then(r => {
+        if (!r.ok) throw new Error('Could not load data.json');
+        return r.json();
+      })
+      .then(json => {
+        DATA = json;
+        renderHero();
+        renderAllClientViews();
+      })
+      .catch(err => {
+        document.querySelector('.sec-lead').textContent = 'Error loading data: ' + err.message;
+      });
+  </script>
+</body>
+</html>
